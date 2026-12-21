@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#34465a">
 <title>Sistem K Kapital</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%2334465a%22%2F%3E%3Cg%20transform%3D%22translate%2810%2014%29%20scale%28.44%29%22%3E%3Cpolygon%20points%3D%220%2C0%2031%2C0%2031%2C82%200%2C82%22%20fill%3D%22%23f4f7fa%22%2F%3E%3Cpolygon%20points%3D%2231%2C8%2031%2C40%201%2C40%22%20fill%3D%22%237fa0b8%22%2F%3E%3Cpolygon%20points%3D%221%2C40%2031%2C41%201%2C63%22%20fill%3D%22%233f6683%22%2F%3E%3Cpolygon%20points%3D%2225%2C40%2060%2C0%20100%2C0%2059.4%2C40%22%20fill%3D%22%23fff%22%2F%3E%3Cpolygon%20points%3D%2241.7%2C56.3%2059.4%2C41%2099.6%2C82%2064.6%2C82%22%20fill%3D%22%23a9c1d4%22%2F%3E%3Cpolygon%20points%3D%2231%2C48.3%2059.4%2C41%2041.7%2C56.3%22%20fill%3D%22%2333506b%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#e9eef3;--panel:#fff;--line:#d6dee7;--gold:#5f86a8;--gold2:#3f6683;--text:#22303f;--muted:#667789;--green:#28784f;--red:#b44f48}
@@ -50,14 +51,16 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
 <header class="hero"><svg class="klogo" viewBox="0 0 100 82" role="img" aria-label="Logo K"><use href="#klogo"/></svg><h1>SISTEM K KAPITAL</h1><div class="rule"></div><p>Capital Management System</p></header>
 
 <section id="authView" class="card auth">
-  <h2>Masuk</h2>
-  <p class="muted">Admin dan anggota masuk dengan akun yang sudah terdaftar.</p>
+  <h2 id="authTitle">Masuk</h2>
+  <p class="muted" id="authSub">Admin dan anggota masuk dengan akun yang sudah terdaftar.</p>
   <form id="authForm">
+    <div class="field hidden" id="nameField"><label for="fullName">Nama lengkap</label><input id="fullName" autocomplete="name" maxlength="80" placeholder="Nama kamu"></div>
     <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
     <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimal 6 karakter"></div>
     <button class="btn full" id="authSubmit" type="submit">Masuk</button>
   </form>
-  <p class="note">Pendaftaran publik dinonaktifkan. Akun baru dibuat oleh admin lewat Supabase.</p>
+  <button type="button" class="btn secondary full" id="authToggle" style="margin-top:10px">Belum punya akun? Daftar sebagai anggota</button>
+  <p class="note" id="authNote">Akun anggota baru aktif setelah disetujui admin.</p>
   <div id="authMessage"></div>
 </section>
 
@@ -85,7 +88,7 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
       <div class="tabs" role="tablist">
         <button class="tab on" data-tab="Tx">Transaksi</button>
         <button class="tab" data-tab="Pend" data-adm>Persetujuan<span id="pendCount"></span></button>
-        <button class="tab" data-tab="Mem" data-adm>Anggota</button>
+        <button class="tab" data-tab="Mem" data-adm>Anggota<span id="memCount"></span></button>
         <button class="tab" data-tab="Mine" data-mem>Pengajuan saya</button>
       </div>
 
@@ -179,20 +182,42 @@ const stCls = s => s==='pending'?'pending':s==='rejected'?'rejected':'';
 const sum = (list,type) => list.filter(t=>t.status==='completed'&&t.transaction_type===type).reduce((a,t)=>a+Number(t.amount),0);
 const empty = (cols,msg) => `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`;
 
+let regMode=false;
+function setMode(r){
+  regMode=r;
+  $('authTitle').textContent=r?'Daftar anggota':'Masuk';
+  $('authSub').textContent=r?'Isi data di bawah. Akun aktif setelah disetujui admin.':'Admin dan anggota masuk dengan akun yang sudah terdaftar.';
+  $('nameField').classList.toggle('hidden',!r); $('fullName').required=r;
+  $('password').autocomplete=r?'new-password':'current-password';
+  $('authSubmit').textContent=r?'Daftar':'Masuk';
+  $('authToggle').textContent=r?'Sudah punya akun? Masuk':'Belum punya akun? Daftar sebagai anggota';
+  $('authNote').classList.toggle('hidden',r); authMsg('');
+}
+$('authToggle').addEventListener('click',()=>setMode(!regMode));
+const friendly = m => /already registered/i.test(m)?'Email sudah terdaftar. Silakan masuk.':/not confirmed/i.test(m)?'Email belum dikonfirmasi. Cek kotak masuk Anda.':/invalid login/i.test(m)?'Email atau password salah.':m;
 $('authForm').addEventListener('submit', async e => {
   e.preventDefault(); $('authSubmit').disabled=true; authMsg('Memproses...');
+  const email=$('email').value.trim(), password=$('password').value;
   try {
-    const {data,error} = await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
-    if(error) throw error; await loadApp(data.user); authMsg('');
-  } catch(err){ authMsg(err.message||'Terjadi kesalahan.'); }
+    if(regMode){
+      const name=$('fullName').value.trim(); if(!name) throw new Error('Isi nama lengkap dulu.');
+      const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
+      if(error) throw error;
+      if(data.session) await db.auth.signOut();
+      $('authForm').reset(); setMode(false);
+      authMsg('Pendaftaran berhasil. Jika diminta, konfirmasi email Anda, lalu tunggu admin mengaktifkan akun.',true);
+    } else {
+      const {data,error}=await db.auth.signInWithPassword({email,password});
+      if(error) throw error; await loadApp(data.user); authMsg('');
+    }
+  } catch(err){ authMsg(friendly(err.message||'Terjadi kesalahan.')); }
   finally{ $('authSubmit').disabled=false; }
 });
-
 async function loadApp(user){
   me=user;
   const {data,error} = await db.from('profiles').select('id,full_name,role,is_active').eq('id',user.id).single();
   if(error) throw new Error('Profil belum tersedia: '+error.message);
-  if(!data.is_active){ await db.auth.signOut(); throw new Error('Akun dinonaktifkan. Hubungi admin.'); }
+  if(!data.is_active){ await db.auth.signOut(); throw new Error('Akun belum aktif. Tunggu admin menyetujui pendaftaran Anda.'); }
   profile=data; const adm=isAdmin();
   $$('[data-adm]').forEach(el=>el.classList.toggle('hidden',!adm));
   $$('[data-mem]').forEach(el=>el.classList.toggle('hidden',adm));
@@ -263,9 +288,11 @@ function drawPending(){
   $('rowsPend').innerHTML=list.length?list.map(t=>`<tr><td>${fdate(t.transaction_date)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td><td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(6,'Tidak ada pengajuan yang menunggu.');
 }
 function drawMembers(){
+  const waiting=members.filter(m=>!m.is_active&&m.role!=='admin').length;
+  $('memCount').textContent=waiting?` (${waiting})`:'';
   $('rowsMem').innerHTML=members.length?members.map(m=>{
     const bal=sum(txs.filter(t=>t.member_id===m.id),'in')-sum(txs.filter(t=>t.member_id===m.id),'out');
-    return `<tr><td>${esc(m.full_name||m.id.slice(0,8))}</td><td>${m.role==='admin'?'Admin':'Anggota'}</td><td class="amount">${rupiah(bal)}</td><td><span class="status ${m.is_active?'':'rejected'}">${m.is_active?'Aktif':'Nonaktif'}</span></td><td>${m.id===me.id?'':`<button class="btn sm secondary" data-act="tog" data-id="${m.id}" data-on="${m.is_active}">${m.is_active?'Nonaktifkan':'Aktifkan'}</button>`}</td></tr>`;
+    return `<tr><td>${esc(m.full_name||m.id.slice(0,8))}</td><td>${m.role==='admin'?'Admin':'Anggota'}</td><td class="amount">${rupiah(bal)}</td><td><span class="status ${m.is_active?'':'rejected'}">${m.is_active?'Aktif':'Belum aktif'}</span></td><td>${m.id===me.id?'':`<button class="btn sm secondary" data-act="tog" data-id="${m.id}" data-on="${m.is_active}">${m.is_active?'Nonaktifkan':'Aktifkan'}</button>`}</td></tr>`;
   }).join(''):empty(5,'Belum ada anggota.');
 }
 function drawMine(){
