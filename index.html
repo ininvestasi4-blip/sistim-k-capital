@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#34465a">
+<title>Sistem K Kapital</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#e9eef3;--panel:#fff;--line:#d6dee7;--gold:#5f86a8;--gold2:#3f6683;--text:#22303f;--muted:#667789;--green:#28784f;--red:#b44f48}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#c9d8e5 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.hidden{display:none!important}.wrap{max-width:1180px;margin:auto;padding:22px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#e8ce91,#a77d2e);color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px}
+.brand h1{font-size:17px;letter-spacing:1.5px;margin:0}.brand small{color:var(--muted);letter-spacing:1.4px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #1f324811}
+.auth{max-width:460px;margin:22px auto}.auth h2{margin:18px 0 4px;font-size:25px}.muted{color:var(--muted)}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:13px;color:#4b5c6e}
+input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7e2;border-radius:11px;padding:10px 12px;outline:none}input:focus,select:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:11px;padding:10px 15px;background:linear-gradient(135deg,#6f97b8,#3f6683);color:#fff;font-weight:750}
+.btn.secondary{background:#eef2f6;color:#34465a;border:1px solid #d6dee7}.btn.sm{padding:5px 10px;font-size:12px;border-radius:9px}.btn.ok{background:#e9f3ec;color:var(--green);border:1px solid #b8d2c1}.btn.no{background:#f7e9e7;color:#923d37;border:1px solid #e8c7c2}.btn.full{width:100%}.btn:disabled{opacity:.55}
+.note{font-size:12px;color:var(--muted);margin-top:12px}.error{color:#a53c35;font-size:13px;margin-top:12px}.success{color:var(--green);font-size:13px;margin-top:12px}
+.heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:8px 0 16px}.heading h2{margin:0;font-size:27px}.heading p{margin:4px 0 0;color:var(--muted)}
+.userline{display:flex;align-items:center;gap:10px}.avatar{width:35px;height:35px;border-radius:50%;background:#e3ebf3;color:var(--gold2);display:grid;place-items:center;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.stat .label{font-size:13px;color:var(--muted)}.stat .value{font-size:clamp(22px,3vw,30px);font-weight:800;margin:8px 0 2px;letter-spacing:-.7px}
+.gold{color:var(--gold2)}.green{color:var(--green)}.red{color:var(--red)}
+.layout{display:grid;grid-template-columns:1.5fr .8fr;gap:14px;margin-top:14px;align-items:start}.section-title{font-size:16px;margin:0 0 12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow:auto}.tab{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--muted);font-weight:650;white-space:nowrap}.tab.on{color:var(--gold2);border-color:var(--gold)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin-bottom:12px;align-items:end}.filters label{font-size:11px;color:var(--muted)}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}td.amount,th.amount{text-align:right;font-variant-numeric:tabular-nums}
+.type-in{color:var(--green)}.type-out{color:var(--red)}.status{font-size:11px;border-radius:99px;padding:4px 8px;background:#e9f3ec;color:var(--green)}.status.pending{background:#e3ebf3;color:var(--gold2)}.status.rejected{background:#f8e9e7;color:#a53c35}
+.empty{padding:26px;text-align:center;color:var(--muted)}.footer{color:#7a8a9b;font-size:12px;text-align:center;padding:24px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#332f27;color:#fff;border-radius:12px;padding:12px 16px;max-width:90%;z-index:5}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){.wrap{padding:16px}.stats,.layout{grid-template-columns:1fr}.heading{align-items:start;flex-direction:column}}
+.shell{display:grid;grid-template-columns:190px 1fr;gap:16px;align-items:start}.side{position:sticky;top:16px;display:grid;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+.nav{text-align:left;background:none;border:0;border-radius:11px;padding:10px 12px;color:var(--muted);font-weight:650}.nav.on{background:#e3ebf3;color:var(--gold2)}.main{min-width:0}
+@media(max-width:760px){.shell{grid-template-columns:1fr}.side{position:static;display:flex;overflow:auto}.nav{white-space:nowrap}}
+.hero{position:relative;overflow:hidden;text-align:center;color:#fff;border-radius:28px;padding:54px 20px 46px;margin-bottom:22px;background:linear-gradient(160deg,#3d5068 0%,#2a3b4e 100%);box-shadow:0 24px 60px #1f32484d}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 0 58%,#ffffff0d 58% 74%,transparent 74%),linear-gradient(65deg,transparent 0 70%,#7fa0b81a 70% 100%);pointer-events:none}
+.hero>*{position:relative}.klogo{display:block;margin:0 auto 22px;width:132px;aspect-ratio:100/82;filter:drop-shadow(0 12px 20px #0000005c)}
+.hero h1{margin:0;font-size:clamp(28px,6.4vw,50px);font-weight:800;letter-spacing:.16em;line-height:1.15}.hero p{margin:14px 0 0;color:#b9cfe0;letter-spacing:.34em;font-size:clamp(11px,2.4vw,14px);text-transform:uppercase}
+.hero .rule{width:84px;height:3px;border-radius:3px;margin:18px auto 0;background:linear-gradient(90deg,#7fa0b8,#fff,#7fa0b8)}
+.wrap:has(#appView:not(.hidden)) .hero{padding:26px 20px 24px}.wrap:has(#appView:not(.hidden)) .klogo{width:68px;margin-bottom:12px}.wrap:has(#appView:not(.hidden)) .hero h1{font-size:clamp(20px,4.4vw,30px)}.wrap:has(#appView:not(.hidden)) .hero p,.wrap:has(#appView:not(.hidden)) .hero .rule{display:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="klogo" viewBox="0 0 100 82"><polygon points="0,0 31,0 31,82 0,82" fill="#f4f7fa"/><polygon points="31,8 31,40 1,40" fill="#7fa0b8"/><polygon points="1,40 31,41 1,63" fill="#3f6683"/><polygon points="25,40 60,0 100,0 59.4,40" fill="#fff"/><polygon points="41.7,56.3 59.4,41 99.6,82 64.6,82" fill="#a9c1d4"/><polygon points="31,48.3 59.4,41 41.7,56.3" fill="#33506b"/></symbol></svg>
+<header class="hero"><svg class="klogo" viewBox="0 0 100 82" role="img" aria-label="Logo K"><use href="#klogo"/></svg><h1>SISTEM K KAPITAL</h1><div class="rule"></div><p>Capital Management System</p></header>
+
+<section id="authView" class="card auth">
+  <h2>Masuk</h2>
+  <p class="muted">Admin dan anggota masuk dengan akun yang sudah terdaftar.</p>
+  <form id="authForm">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Minimal 6 karakter"></div>
+    <button class="btn full" id="authSubmit" type="submit">Masuk</button>
+  </form>
+  <p class="note">Pendaftaran publik dinonaktifkan. Akun baru dibuat oleh admin lewat Supabase.</p>
+  <div id="authMessage"></div>
+</section>
+
+<section id="appView" class="hidden">
+  <div class="heading">
+    <div><h2>Dashboard Kapital</h2><p id="subtitle">Ringkasan pengelolaan dana Sistem K.</p></div>
+    <div class="userline"><div class="avatar" id="avatar">K</div><div><strong id="userName">Pengguna</strong><div class="muted" id="userRole" style="font-size:12px"></div></div><button class="btn secondary" id="logoutBtn">Keluar</button></div>
+  </div>
+  <div class="shell">
+  <nav class="side" aria-label="Menu fitur">
+    <button class="nav on" data-feat="Kap">Kapital</button>
+    <button class="nav" data-feat="Task">Tugas harian<span id="taskCount"></span></button>
+  </nav>
+  <div class="main">
+  <div id="featKap">
+  <div class="stats">
+    <article class="card stat"><div class="label" id="l1"></div><div class="value green" id="v1">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
+    <article class="card stat"><div class="label" id="l2"></div><div class="value red" id="v2">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
+    <article class="card stat"><div class="label" id="l3"></div><div class="value gold" id="v3">Rp 0</div><div class="muted" style="font-size:12px">Masuk dikurangi keluar</div></article>
+  </div>
+  <article class="card" style="margin-top:14px"><h3 class="section-title">Arus kas 6 bulan terakhir <span class="muted" style="font-weight:400;font-size:12px">hijau masuk, merah keluar</span></h3><div id="chart"></div></article>
+
+  <div class="layout">
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-tab="Tx">Transaksi</button>
+        <button class="tab" data-tab="Pend" data-adm>Persetujuan<span id="pendCount"></span></button>
+        <button class="tab" data-tab="Mem" data-adm>Anggota</button>
+        <button class="tab" data-tab="Mine" data-mem>Pengajuan saya</button>
+      </div>
+
+      <div id="tabTx">
+        <div class="filters">
+          <div><label for="fFrom">Dari</label><input id="fFrom" type="date"></div>
+          <div><label for="fTo">Sampai</label><input id="fTo" type="date"></div>
+          <div><label for="fType">Jenis</label><select id="fType"><option value="">Semua</option><option value="in">Masuk</option><option value="out">Keluar</option></select></div>
+          <div><label for="fStatus">Status</label><select id="fStatus"><option value="">Semua</option><option value="completed">Selesai</option><option value="pending">Menunggu</option><option value="rejected">Ditolak</option></select></div>
+          <div data-adm><label for="fMember">Anggota</label><select id="fMember"></select></div>
+          <button class="btn secondary" id="exportBtn">Ekspor CSV</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th data-adm>Anggota</th><th>Jenis</th><th>Keterangan</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsTx"></tbody></table></div>
+      </div>
+
+      <div id="tabPend" class="hidden"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th>Keterangan</th><th class="amount">Nominal</th><th></th></tr></thead><tbody id="rowsPend"></tbody></table></div></div>
+
+      <div id="tabMem" class="hidden"><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Peran</th><th class="amount">Saldo</th><th>Status</th><th></th></tr></thead><tbody id="rowsMem"></tbody></table></div></div>
+
+      <div id="tabMine" class="hidden"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsMine"></tbody></table></div></div>
+      <button class="btn secondary" id="refreshBtn" style="margin-top:12px">↻ Perbarui data</button>
+    </section>
+
+    <aside class="card">
+      <div data-adm>
+        <h3 class="section-title">Input transaksi</h3>
+        <p class="muted" style="font-size:12px;margin-top:-7px">Langsung tercatat sebagai selesai.</p>
+        <form id="txForm">
+          <div class="field"><label for="memberId">Anggota</label><select id="memberId" required></select></div>
+          <div class="field"><label for="txType">Jenis</label><select id="txType"><option value="in">Dana masuk</option><option value="out">Dana keluar</option></select></div>
+          <div class="field"><label for="txAmount">Nominal (Rp)</label><input id="txAmount" type="number" min="1" step="0.01" required placeholder="500000"></div>
+          <div class="field"><label for="txDesc">Keterangan</label><input id="txDesc" maxlength="250" placeholder="Keterangan transaksi"></div>
+          <button class="btn full" type="submit">Simpan transaksi</button>
+        </form>
+      </div>
+      <div data-mem>
+        <h3 class="section-title">Ajukan setoran atau penarikan</h3>
+        <p class="muted" style="font-size:12px;margin-top:-7px">Pengajuan menunggu persetujuan admin.</p>
+        <form id="reqForm">
+          <div class="field"><label for="rType">Jenis</label><select id="rType"><option value="in">Setoran</option><option value="out">Penarikan</option></select></div>
+          <div class="field"><label for="rAmount">Nominal (Rp)</label><input id="rAmount" type="number" min="1" step="0.01" required placeholder="500000"></div>
+          <div class="field"><label for="rDesc">Keterangan</label><input id="rDesc" maxlength="250" placeholder="Keterangan"></div>
+          <button class="btn full" type="submit">Kirim pengajuan</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+  </div>
+  <div id="featTask" class="hidden">
+    <div class="stats">
+      <article class="card stat"><div class="label">Tugas hari ini</div><div class="value gold" id="k1">0</div><div class="muted" style="font-size:12px">Total tugas bertanggal hari ini</div></article>
+      <article class="card stat"><div class="label">Selesai</div><div class="value green" id="k2">0</div><div class="muted" style="font-size:12px">Sudah dicentang</div></article>
+      <article class="card stat"><div class="label">Belum selesai</div><div class="value red" id="k3">0</div><div class="muted" style="font-size:12px">Masih perlu dikerjakan</div></article>
+    </div>
+    <section class="card" style="margin-top:14px">
+      <h3 class="section-title">Daftar tugas</h3>
+        <form id="taskForm" class="filters" data-adm>
+          <div style="grid-column:1/-1"><label for="tTitle">Tugas baru</label><input id="tTitle" required maxlength="200" placeholder="Contoh: Cek setoran masuk hari ini"></div>
+          <div><label for="tAssign">Untuk</label><select id="tAssign"></select></div>
+          <div><label for="tDate">Tanggal</label><input id="tDate" type="date"></div>
+          <button class="btn" type="submit">Tambah tugas</button>
+        </form>
+        <div class="filters">
+          <div><label for="fTaskDate">Lihat tanggal</label><input id="fTaskDate" type="date"></div>
+          <button type="button" class="btn secondary" id="taskAll">Semua tanggal</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th></th><th>Tugas</th><th data-adm>Penanggung jawab</th><th>Tanggal</th><th></th></tr></thead><tbody id="rowsTask"></tbody></table></div>
+          </section>
+  </div>
+  </div>
+  </div>
+  <p class="footer">SISTEM K KAPITAL · IDR</p>
+</section>
+</main>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+(() => {
+const db = window.supabase.createClient("https://fsufpzoulvaojyxpbtax.supabase.co","sb_publishable_g24LYbdEHXAs65M31r6RIA_XU4DexgV");
+const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
+let me=null, profile=null, txs=[], members=[], tasks=[], taskErr=null;
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const isAdmin = () => profile?.role==='admin';
+const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:2}).format(Number(n)||0);
+const esc = v => String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = m => { $('toast').textContent=m; $('toast').classList.remove('hidden'); setTimeout(()=>$('toast').classList.add('hidden'),3500); };
+const authMsg = (m,ok) => { $('authMessage').className=ok?'success':'error'; $('authMessage').textContent=m; };
+const nm = id => members.find(m=>m.id===id)?.full_name || (id===me?.id?profile.full_name:null) || String(id).slice(0,8);
+const fdate = d => new Date(d).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const stLabel = s => s==='completed'?'Selesai':s==='pending'?'Menunggu':'Ditolak';
+const stCls = s => s==='pending'?'pending':s==='rejected'?'rejected':'';
+const sum = (list,type) => list.filter(t=>t.status==='completed'&&t.transaction_type===type).reduce((a,t)=>a+Number(t.amount),0);
+const empty = (cols,msg) => `<tr><td colspan="${cols}" class="empty">${msg}</td></tr>`;
+
+$('authForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('authSubmit').disabled=true; authMsg('Memproses...');
+  try {
+    const {data,error} = await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    if(error) throw error; await loadApp(data.user); authMsg('');
+  } catch(err){ authMsg(err.message||'Terjadi kesalahan.'); }
+  finally{ $('authSubmit').disabled=false; }
+});
+
+async function loadApp(user){
+  me=user;
+  const {data,error} = await db.from('profiles').select('id,full_name,role,is_active').eq('id',user.id).single();
+  if(error) throw new Error('Profil belum tersedia: '+error.message);
+  if(!data.is_active){ await db.auth.signOut(); throw new Error('Akun dinonaktifkan. Hubungi admin.'); }
+  profile=data; const adm=isAdmin();
+  $$('[data-adm]').forEach(el=>el.classList.toggle('hidden',!adm));
+  $$('[data-mem]').forEach(el=>el.classList.toggle('hidden',adm));
+  $('l1').textContent=adm?'Total dana masuk':'Setoran saya'; $('l2').textContent=adm?'Total dana keluar':'Penarikan saya'; $('l3').textContent=adm?'Liquidity':'Saldo saya';
+  $('userName').textContent=profile.full_name||user.email; $('userRole').textContent=adm?'Administrator':'Anggota';
+  $('avatar').textContent=(profile.full_name||user.email||'K').trim().charAt(0).toUpperCase();
+  $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
+  $('fTaskDate').value=today(); $('tDate').value=today();
+  showFeat('Kap'); showTab('Tx'); await refresh();
+}
+
+async function refresh(){
+  const adm=isAdmin();
+  const [t,m] = await Promise.all([
+    db.from('capital_transactions').select('id,member_id,transaction_type,amount,description,status,transaction_date').order('transaction_date',{ascending:false}).limit(1000),
+    adm ? db.from('profiles').select('id,full_name,role,is_active').order('full_name') : Promise.resolve({data:[]})
+  ]);
+  if(t.error) throw new Error('Gagal mengambil transaksi: '+t.error.message);
+  if(m.error) throw new Error('Gagal mengambil anggota: '+m.error.message);
+  txs=t.data||[]; members=m.data||[];
+  const tk=await db.from('daily_tasks').select('id,title,assigned_to,due_date,is_done').order('due_date',{ascending:false}).limit(500);
+  tasks=tk.error?[]:(tk.data||[]); taskErr=tk.error?tk.error.message:null;
+  let s=null;
+  if(adm){ const r=await db.rpc('get_capital_summary'); if(!r.error) s=Array.isArray(r.data)?r.data[0]:r.data; }
+  if(!s){ const i=sum(txs,'in'),o=sum(txs,'out'); s={total_in:i,total_out:o,liquidity:i-o}; }
+  $('v1').textContent=rupiah(s.total_in); $('v2').textContent=rupiah(s.total_out); $('v3').textContent=rupiah(s.liquidity);
+  drawChart(); fillSelects(); drawTx(); drawPending(); drawMembers(); drawMine(); drawTasks();
+}
+
+function drawChart(){
+  const ms=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return{k:d.getFullYear()+'-'+d.getMonth(),l:d.toLocaleString('id-ID',{month:'short'}),i:0,o:0};});
+  txs.filter(t=>t.status==='completed').forEach(t=>{const d=new Date(t.transaction_date),m=ms.find(x=>x.k===d.getFullYear()+'-'+d.getMonth()); if(m) m[t.transaction_type==='in'?'i':'o']+=Number(t.amount);});
+  const mx=Math.max(1,...ms.flatMap(m=>[m.i,m.o]));
+  $('chart').innerHTML=`<svg viewBox="0 0 600 150" width="100%" role="img" aria-label="Grafik arus kas bulanan">`+ms.map((m,i)=>{
+    const x=i*100+20,a=m.i/mx*110,b=m.o/mx*110;
+    return `<rect x="${x}" y="${120-a}" width="26" height="${a}" rx="4" fill="#28784f"><title>${m.l} masuk ${rupiah(m.i)}</title></rect><rect x="${x+30}" y="${120-b}" width="26" height="${b}" rx="4" fill="#b44f48"><title>${m.l} keluar ${rupiah(m.o)}</title></rect><text x="${x+28}" y="142" text-anchor="middle" font-size="12" fill="#786f60">${m.l}</text>`;
+  }).join('')+`</svg>`;
+}
+
+function fillSelects(){
+  if(!isAdmin()) return;
+  const v=$('fMember').value;
+  $('fMember').innerHTML='<option value="">Semua</option>'+members.map(m=>`<option value="${m.id}">${esc(m.full_name||m.id.slice(0,8))}</option>`).join('');
+  $('fMember').value=v;
+  const mv=$('memberId').value;
+  $('memberId').innerHTML=members.filter(m=>m.is_active).map(m=>`<option value="${m.id}">${esc(m.full_name||m.id.slice(0,8))}</option>`).join('');
+  if(mv) $('memberId').value=mv;
+  const tv=$('tAssign').value;
+  $('tAssign').innerHTML=members.filter(m=>m.is_active).map(m=>`<option value="${m.id}">${esc(m.full_name||m.id.slice(0,8))}${m.id===me.id?' (saya)':''}</option>`).join('');
+  $('tAssign').value=tv||me.id;
+}
+
+function filtered(){
+  const f=$('fFrom').value,t=$('fTo').value,ty=$('fType').value,st=$('fStatus').value,mb=isAdmin()?$('fMember').value:'';
+  return txs.filter(x=>{const d=new Date(x.transaction_date);
+    return (!f||d>=new Date(f+'T00:00:00'))&&(!t||d<=new Date(t+'T23:59:59'))&&(!ty||x.transaction_type===ty)&&(!st||x.status===st)&&(!mb||x.member_id===mb);});
+}
+const typeCell = t => `<td class="${t.transaction_type==='in'?'type-in':'type-out'}">${t.transaction_type==='in'?'Masuk':'Keluar'}</td>`;
+const statusCell = t => `<td><span class="status ${stCls(t.status)}">${stLabel(t.status)}</span></td>`;
+
+function drawTx(){
+  const adm=isAdmin(), list=filtered(), cols=adm?6:5;
+  $('rowsTx').innerHTML=list.length?list.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${adm?`<td>${esc(nm(t.member_id))}</td>`:''}${typeCell(t)}<td>${esc(t.description||'-')}</td>${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(cols,'Tidak ada transaksi yang cocok.');
+}
+function drawPending(){
+  const list=txs.filter(t=>t.status==='pending');
+  $('pendCount').textContent=list.length?` (${list.length})`:'';
+  $('rowsPend').innerHTML=list.length?list.map(t=>`<tr><td>${fdate(t.transaction_date)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td><td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(6,'Tidak ada pengajuan yang menunggu.');
+}
+function drawMembers(){
+  $('rowsMem').innerHTML=members.length?members.map(m=>{
+    const bal=sum(txs.filter(t=>t.member_id===m.id),'in')-sum(txs.filter(t=>t.member_id===m.id),'out');
+    return `<tr><td>${esc(m.full_name||m.id.slice(0,8))}</td><td>${m.role==='admin'?'Admin':'Anggota'}</td><td class="amount">${rupiah(bal)}</td><td><span class="status ${m.is_active?'':'rejected'}">${m.is_active?'Aktif':'Nonaktif'}</span></td><td>${m.id===me.id?'':`<button class="btn sm secondary" data-act="tog" data-id="${m.id}" data-on="${m.is_active}">${m.is_active?'Nonaktifkan':'Aktifkan'}</button>`}</td></tr>`;
+  }).join(''):empty(5,'Belum ada anggota.');
+}
+function drawMine(){
+  if(isAdmin()) return;
+  $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(5,'Belum ada transaksi. Kirim pengajuan pertama dari panel kanan.');
+}
+
+function drawTasks(){
+  const adm=isAdmin(), d=$('fTaskDate').value;
+  const list=tasks.filter(t=>!d||t.due_date===d);
+  const td=tasks.filter(t=>t.due_date===today()), open=td.filter(t=>!t.is_done).length;
+  $('k1').textContent=td.length; $('k2').textContent=td.length-open; $('k3').textContent=open;
+  $('taskCount').textContent=open?` (${open})`:'';
+  $('rowsTask').innerHTML = taskErr ? empty(5,'Tabel daily_tasks belum tersedia. Jalankan SQL-nya di Supabase.')
+    : list.length ? list.map(t=>`<tr><td style="width:36px"><input type="checkbox" style="width:auto" data-task="done" data-id="${t.id}" ${t.is_done?'checked':''} aria-label="Tandai selesai"></td><td${t.is_done?' style="text-decoration:line-through;color:var(--muted)"':''}>${esc(t.title)}</td>${adm?`<td>${esc(nm(t.assigned_to))}</td>`:''}<td>${new Date(t.due_date+'T00:00:00').toLocaleDateString('id-ID',{dateStyle:'medium'})}</td><td>${adm?`<button class="btn sm no" data-task="del" data-id="${t.id}">Hapus</button>`:''}</td></tr>`).join('')
+    : empty(5,adm?'Belum ada tugas di tanggal ini. Tambahkan dari form di atas.':'Tidak ada tugas untuk tanggal ini.');
+}
+$('fTaskDate').addEventListener('input',drawTasks);
+$('taskAll').addEventListener('click',()=>{ $('fTaskDate').value=''; drawTasks(); });
+
+$('taskForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const b=e.submitter; b.disabled=true;
+  try{
+    const title=$('tTitle').value.trim(); if(!title) throw new Error('Isi nama tugas dulu.');
+    const {error}=await db.from('daily_tasks').insert({title,assigned_to:$('tAssign').value,due_date:$('tDate').value||today(),created_by:me.id});
+    if(error) throw error; $('tTitle').value=''; await refresh(); toast('Tugas ditambahkan.');
+  }catch(err){ toast(err.message||'Gagal menambah tugas.'); } finally{ b.disabled=false; }
+});
+
+document.addEventListener('change',async e=>{
+  const c=e.target.closest('[data-task="done"]'); if(!c) return; c.disabled=true;
+  try{
+    const {data,error}=await db.from('daily_tasks').update({is_done:c.checked}).eq('id',c.dataset.id).select();
+    if(error) throw error; if(!data?.length) throw new Error('Perubahan ditolak. Periksa izin (RLS) tabel daily_tasks.');
+    await refresh();
+  }catch(err){ toast(err.message||'Gagal memperbarui tugas.'); c.checked=!c.checked; c.disabled=false; }
+});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-task="del"]'); if(!b||!isAdmin()) return; b.disabled=true;
+  try{
+    const {data,error}=await db.from('daily_tasks').delete().eq('id',b.dataset.id).select();
+    if(error) throw error; if(!data?.length) throw new Error('Penghapusan ditolak. Periksa izin (RLS).');
+    await refresh(); toast('Tugas dihapus.');
+  }catch(err){ toast(err.message||'Gagal menghapus tugas.'); b.disabled=false; }
+});
+
+function showFeat(name){
+  $$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.feat===name));
+  $('featKap').classList.toggle('hidden',name!=='Kap'); $('featTask').classList.toggle('hidden',name!=='Task');
+}
+$$('.nav').forEach(b=>b.addEventListener('click',()=>showFeat(b.dataset.feat)));
+
+function showTab(name){
+  $$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  ['Tx','Pend','Mem','Mine'].forEach(n=>$('tab'+n).classList.toggle('hidden',n!==name));
+}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+['fFrom','fTo','fType','fStatus','fMember'].forEach(id=>$(id).addEventListener('input',drawTx));
+
+$('exportBtn').addEventListener('click',()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Tanggal','Anggota','Jenis','Keterangan','Status','Nominal'],...filtered().map(t=>[new Date(t.transaction_date).toISOString(),nm(t.member_id),t.transaction_type==='in'?'Masuk':'Keluar',t.description||'',stLabel(t.status),t.amount])];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
+  a.download='transaksi-k-kapital.csv'; a.click(); URL.revokeObjectURL(a.href);
+});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]'); if(!b||!isAdmin()) return; b.disabled=true;
+  try{
+    const act=b.dataset.act;
+    const res = act==='tog'
+      ? await db.from('profiles').update({is_active:b.dataset.on!=='true'}).eq('id',b.dataset.id).select()
+      : await db.from('capital_transactions').update({status:act==='ok'?'completed':'rejected'}).eq('id',b.dataset.id).select();
+    if(res.error) throw res.error;
+    if(!res.data?.length) throw new Error('Perubahan ditolak. Periksa izin (RLS) admin di Supabase.');
+    await refresh(); toast(act==='tog'?'Status anggota diperbarui.':act==='ok'?'Pengajuan disetujui.':'Pengajuan ditolak.');
+  }catch(err){ toast(err.message||'Gagal memproses.'); b.disabled=false; }
+});
+
+$('txForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const b=e.submitter; b.disabled=true;
+  try{
+    const amount=Number($('txAmount').value); if(!Number.isFinite(amount)||amount<=0) throw new Error('Nominal harus lebih dari nol.');
+    const {error}=await db.from('capital_transactions').insert({member_id:$('memberId').value,transaction_type:$('txType').value,amount,description:$('txDesc').value.trim()||null,status:'completed',created_by:me.id});
+    if(error) throw error; $('txAmount').value=''; $('txDesc').value=''; await refresh(); toast('Transaksi disimpan.');
+  }catch(err){ toast(err.message||'Gagal menyimpan transaksi.'); } finally{ b.disabled=false; }
+});
+
+$('reqForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const b=e.submitter; b.disabled=true;
+  try{
+    const amount=Number($('rAmount').value); if(!Number.isFinite(amount)||amount<=0) throw new Error('Nominal harus lebih dari nol.');
+    const {error}=await db.from('capital_transactions').insert({member_id:me.id,transaction_type:$('rType').value,amount,description:$('rDesc').value.trim()||null,status:'pending',created_by:me.id});
+    if(error) throw error; $('reqForm').reset(); await refresh(); showTab('Mine'); toast('Pengajuan terkirim.');
+  }catch(err){ toast(err.message||'Gagal mengirim pengajuan.'); } finally{ b.disabled=false; }
+});
+
+$('refreshBtn').addEventListener('click',async()=>{ try{ await refresh(); toast('Data diperbarui.'); }catch(e){ toast(e.message); } });
+$('logoutBtn').addEventListener('click',async()=>{ await db.auth.signOut(); me=profile=null; txs=[]; members=[]; $('appView').classList.add('hidden'); $('authView').classList.remove('hidden'); });
+db.auth.getSession().then(({data})=>{ if(data.session) loadApp(data.session.user).catch(e=>{ authMsg(e.message); $('authView').classList.remove('hidden'); $('appView').classList.add('hidden'); }); });
+db.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'){ $('appView').classList.add('hidden'); $('authView').classList.remove('hidden'); } });
+})();
+</script>
+</body>
+</html>
