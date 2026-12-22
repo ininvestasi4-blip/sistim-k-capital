@@ -49,6 +49,31 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
 .docgrid input{padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;color:var(--text)}
 .docgrid button{grid-column:1/-1;padding:12px;border:0;border-radius:10px;background:var(--gold2);color:#fff;font-weight:700}
 </style>
+<style>
+/* Tampilan laptop / layar lebar */
+@media screen and (min-width:900px){
+body{font-size:15.5px}
+.wrap{max-width:none;width:100%;padding:16px clamp(20px,2.5vw,48px)}
+.hero{display:flex;align-items:center;justify-content:center;gap:28px;padding:8px 140px;margin-bottom:18px;border-radius:18px;box-shadow:0 10px 26px #1f324833}
+.hero>.klogo{width:110px;margin:0}
+.hero .rule{display:none}
+.hero h1{font-size:clamp(24px,2.4vw,34px)}
+.hero p{margin:0}
+.hero>.kbadge{top:50%;transform:translateY(-50%);left:24px}
+.heading{margin:0 0 16px;align-items:center}
+.shell{grid-template-columns:240px minmax(0,1fr);gap:22px}
+.side{gap:6px;padding:12px;min-height:calc(100vh - 32px);align-content:start}
+.nav{padding:12px 14px}
+.nav:hover:not(.on){background:#f1f5f9;color:var(--text)}
+.card{padding:22px;box-shadow:0 6px 18px #1f32480d}
+.stats{gap:18px}
+.layout{grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:18px;margin-top:18px}
+th,td{padding:12px;font-size:14px}
+tbody tr:hover{background:#f6f9fb}
+.auth{margin:28px auto}
+#chart svg{display:block;height:220px}
+}
+</style>
 </head>
 <body>
 <main class="wrap">
