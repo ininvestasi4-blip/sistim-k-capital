@@ -45,6 +45,9 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
 .hero>.kbadge{position:absolute;top:16px;left:18px;z-index:1;font-size:12px;font-weight:800;letter-spacing:.3em;color:#dbe8f3;background:#ffffff14;border:1px solid #ffffff3d;border-radius:99px;padding:5px 12px 5px 14px}
 .hero .rule{width:84px;height:3px;border-radius:3px;margin:18px auto 0;background:linear-gradient(90deg,#7fa0b8,#fff,#7fa0b8)}
 .wrap:has(#appView:not(.hidden)) .hero{padding:26px 20px 24px}.wrap:has(#appView:not(.hidden)) .hero>.klogo{width:min(170px,60%);margin-bottom:8px}.wrap:has(#appView:not(.hidden)) .hero h1{font-size:clamp(20px,4.4vw,30px)}.wrap:has(#appView:not(.hidden)) .hero p,.wrap:has(#appView:not(.hidden)) .hero .rule{display:none}
+.docgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.docgrid label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.docgrid input{padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;color:var(--text)}
+.docgrid button{grid-column:1/-1;padding:12px;border:0;border-radius:10px;background:var(--gold2);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -76,6 +79,7 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
     <button class="nav on" data-feat="Kap">Kapital</button>
     <button class="nav" data-feat="Stab">Kestabilan komponen kapital</button>
     <button class="nav" data-feat="Task">Tugas harian<span id="taskCount"></span></button>
+    <button class="nav" data-feat="Doc">Dokumen</button>
     <button class="nav" data-feat="Fee" data-adm>Mesin fee administrator</button>
     <button class="nav" data-feat="Adm" data-adm>Admin pengurus<span id="admCount"></span></button>
   </nav>
@@ -257,6 +261,10 @@ input,select{width:100%;background:#fff;color:var(--text);border:1px solid #cdd7
   </div>
   <p class="footer">SISTEM K KAPITAL · IDR<br>Dibuat tahun 2026 · &copy; 2026 Sistem K Kapital</p>
 </section>
+<div id="featDoc" class="hidden"><article class="card">
+<h3 class="section-title">Permintaan pengisian saldo Energy Star Mining</h3>
+<form id="docForm" class="docgrid"><label>Nomor dokumen<input id="dNo" type="text" required></label><label>Tanggal<input id="dDate" type="date" required></label><label>Nama user<input id="dName" type="text" required></label><label>ID / nama akun mining<input id="dAcc" type="text" required></label><label>Nominal pengisian (Rp)<input id="dAmt" type="number" required min="1" step="any"></label><label>Metode pembayaran<input id="dPay" type="text" required placeholder="Transfer bank, tunai, dll."></label><label>Top up<input id="dDest" type="text"></label><label>Disetujui oleh<input id="dAppr" type="text" ></label><label>Keperluan<input id="dNote" type="text" value="Pengisian saldo operasional"></label>
+<button type="submit">Buat dan cetak dokumen</button></form></article></div>
 </main>
 <div id="toast" class="toast hidden" role="status"></div>
 <script>
@@ -573,8 +581,28 @@ document.addEventListener('click',async e=>{
 
 function showFeat(name){
   $$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.feat===name));
-  $('featKap').classList.toggle('hidden',name!=='Kap'); $('featStab').classList.toggle('hidden',name!=='Stab'); $('featFee').classList.toggle('hidden',name!=='Fee'||!isAdmin()); $('featTask').classList.toggle('hidden',name!=='Task'); $('featAdm').classList.toggle('hidden',name!=='Adm'||!isAdmin());
+  $('featKap').classList.toggle('hidden',name!=='Kap'); $('featDoc').classList.toggle('hidden',name!=='Doc'); if(name==='Doc') initDoc(); $('featStab').classList.toggle('hidden',name!=='Stab'); $('featFee').classList.toggle('hidden',name!=='Fee'||!isAdmin()); $('featTask').classList.toggle('hidden',name!=='Task'); $('featAdm').classList.toggle('hidden',name!=='Adm'||!isAdmin());
 }
+function initDoc(){
+  if(!$('dDate').value) $('dDate').value=today();
+  if(!$('dName').value) $('dName').value=profile?.full_name||'';
+  if(!$('dNo').value) $('dNo').value='ESM/REQ/'+today().replace(/-/g,'')+'/'+String(Date.now()).slice(-4);
+}
+$('docForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>esc($(id).value.trim()||'-');
+  const w=window.open('','_blank');
+  if(!w){ toast('Izinkan pop-up untuk mencetak dokumen.'); return; }
+  const tgl=new Date($('dDate').value+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  const rows=[['Nama user',v('dName')],['ID / nama akun',v('dAcc')],['Nominal',esc(rupiah($('dAmt').value))],['Metode pembayaran',v('dPay')],['Top up',v('dDest')],['Keperluan',v('dNote')]];
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${v('dNo')}</title><style>@page{size:A4;margin:22mm}body{font:12pt/1.6 Arial,sans-serif;color:#000;max-width:170mm;margin:auto}h1{font-size:14pt;text-align:center;margin:18px 0 0}table{width:100%;border-collapse:collapse;margin:16px 0}td{border:1px solid #000;padding:6px 10px}.c{text-align:center}.sign td{border:0;text-align:center;width:50%;padding-top:20px}</style>
+<b>K KAPITAL</b><hr><h1>PERMINTAAN PENGISIAN SALDO<br>ENERGY STAR MINING</h1><div class="c">Nomor: ${v('dNo')}</div>
+<p>Tanggal: ${esc(tgl)}</p><p>Dengan ini diajukan permintaan pengisian saldo Energy Star Mining dengan rincian berikut:</p>
+<table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
+<p>Mohon permintaan ini diproses. Atas perhatiannya, terima kasih.</p>
+<table class="sign"><tr><td>Pemohon<br><br><br><br>( ${v('dName')} )</td><td>Disetujui oleh<br><br><br><br>( ${v('dAppr')} )</td></tr></table>`);
+  w.document.close(); w.focus(); setTimeout(()=>w.print(),300);
+});
 $$('.nav').forEach(b=>b.addEventListener('click',()=>showFeat(b.dataset.feat)));
 
 function showTab(name){
