@@ -74,6 +74,8 @@ tbody tr:hover{background:#f6f9fb}
 #chart svg{display:block;height:220px}
 }
 </style>
+<style>.layout>*{min-width:0}@media(max-width:760px){.layout,.shell{grid-template-columns:minmax(0,1fr)}}.layout:has(>aside.hidden){grid-template-columns:minmax(0,1fr)}</style>
+<style>body.member .side,body.member .layout>section,body.member .card:has(>#chart){display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
 </head>
 <body>
 <main class="wrap">
@@ -123,7 +125,7 @@ tbody tr:hover{background:#f6f9fb}
         <button class="tab on" data-tab="Tx">Transaksi</button>
         <button class="tab" data-tab="Pend" data-adm>Persetujuan<span id="pendCount"></span></button>
         <button class="tab" data-tab="Mem" data-adm>Anggota<span id="memCount"></span></button>
-        <button class="tab" data-tab="Mine" data-mem>Pengajuan saya</button>
+        <button class="tab" data-tab="Mine" data-mem>Riwayat saya</button>
       </div>
 
       <div id="tabTx">
@@ -162,17 +164,18 @@ tbody tr:hover{background:#f6f9fb}
         </form>
       </div>
       <div data-mem>
-        <h3 class="section-title">Ajukan setoran atau penarikan</h3>
+        <h3 class="section-title">Tarik saldo</h3>
         <p class="muted" style="font-size:12px;margin-top:-7px">Pengajuan menunggu persetujuan admin.</p>
         <form id="reqForm">
-          <div class="field"><label for="rType">Jenis</label><select id="rType"><option value="in">Setoran</option><option value="out">Penarikan</option></select></div>
+          <div class="field hidden"><label for="rType">Jenis</label><select id="rType"><option value="in">Setoran</option><option value="out">Penarikan</option></select></div>
           <div class="field"><label for="rAmount">Nominal (Rp)</label><input id="rAmount" type="number" min="10000" step="0.01" required placeholder="500000"><div class="muted" id="rMin" style="font-size:12px;margin-top:4px"></div></div>
           <div class="field"><label for="rMethod">Metode</label><select id="rMethod"><option value="bank">Bank</option><option value="ewallet">E-wallet</option></select></div>
           <div class="field"><label for="rProv" id="rProvL">Nama bank</label><select id="rProv"></select></div>
           <div class="field"><label for="rAcc" id="rAccL">No. rekening</label><input id="rAcc" maxlength="40" inputmode="numeric" placeholder="Opsional"></div>
           <div class="field"><label for="rDesc">Keterangan</label><input id="rDesc" maxlength="250" placeholder="Keterangan"></div>
+          <div class="note" id="rWait"></div>
           <div class="note" id="rFee" style="margin:0 0 10px"></div>
-          <button class="btn full" type="submit">Kirim pengajuan</button>
+          <button class="btn full" type="submit">Ajukan penarikan</button>
         </form>
       </div>
     </aside>
@@ -296,7 +299,7 @@ tbody tr:hover{background:#f6f9fb}
 (() => {
 const db = window.supabase.createClient("https://fsufpzoulvaojyxpbtax.supabase.co","sb_publishable_g24LYbdEHXAs65M31r6RIA_XU4DexgV");
 const $ = id => document.getElementById(id), $$ = s => [...document.querySelectorAll(s)];
-let me=null, profile=null, txs=[], members=[], tasks=[], taskErr=null, liq=[], liqErr=null, fee=null, feeErr=null, stab=null, stabErr=null;
+let saldo=0, me=null, profile=null, txs=[], members=[], tasks=[], taskErr=null, liq=[], liqErr=null, fee=null, feeErr=null, stab=null, stabErr=null;
 const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const isAdmin = () => profile?.role==='admin';
 const rupiah = n => new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:2}).format(Number(n)||0);
@@ -349,12 +352,12 @@ async function loadApp(user){
   profile=data; const adm=isAdmin();
   $$('[data-adm]').forEach(el=>el.classList.toggle('hidden',!adm));
   $$('[data-mem]').forEach(el=>el.classList.toggle('hidden',adm));
-  $('l1').textContent=adm?'Total dana masuk':'Setoran saya'; $('l2').textContent=adm?'Total dana keluar':'Penarikan saya'; $('l3').textContent=adm?'Liquidity':'Saldo saya';
+  $('l1').textContent=adm?'Total dana masuk':'Pemasukan'; $('l2').textContent=adm?'Total dana keluar':'Pengeluaran'; $('l3').textContent=adm?'Liquidity':'Saldo bisa ditarik';
   $('userName').textContent=profile.full_name||user.email; $('userRole').textContent=adm?'Administrator':'Anggota';
   $('avatar').textContent=(profile.full_name||user.email||'K').trim().charAt(0).toUpperCase();
   $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('fTaskDate').value=today(); $('tDate').value=today(); $('aFrom').value=today().slice(0,8)+'01'; $('aTo').value=today();
-  showFeat('Kap'); showTab('Tx'); await refresh();
+  document.body.classList.toggle('member',!adm); $('rType').value=adm?'in':'out'; drawMinHint(); showFeat('Kap'); showTab('Tx'); await refresh();
 }
 
 async function refresh(){
@@ -375,6 +378,13 @@ async function refresh(){
   if(adm){ const r=await db.rpc('get_capital_summary'); if(!r.error) s=Array.isArray(r.data)?r.data[0]:r.data; }
   if(!s){ const i=sum(txs,'in'),o=sum(txs,'out'); s={total_in:i,total_out:o,liquidity:i-o}; }
   $('v1').textContent=rupiah(s.total_in); $('v2').textContent=rupiah(s.total_out); $('v3').textContent=rupiah(s.liquidity);
+  if(!adm){
+    const own=txs.filter(t=>t.member_id===me.id), wait=own.filter(t=>t.status==='pending'&&t.transaction_type==='out').reduce((a,t)=>a+Number(t.amount),0);
+    const done=own.filter(t=>t.status==='completed'), i=sum(done,'in'), o=sum(done,'out');
+    saldo=Math.max(0,i-o-wait);
+    $('v1').textContent=rupiah(i); $('v2').textContent=rupiah(o); $('v3').textContent=rupiah(saldo);
+    $('rWait').textContent=wait?`Menunggu persetujuan admin: ${rupiah(wait)}`:'';
+  }
   drawChart(); fillSelects(); drawTx(); drawPending(); drawMembers(); drawMine(); drawTasks(); drawAdmin(); drawFeeHint(); drawStability();
 }
 
@@ -436,7 +446,7 @@ function drawMembers(){
 }
 function drawMine(){
   if(isAdmin()) return;
-  $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi. Kirim pengajuan pertama dari panel kanan.');
+  $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi.');
 }
 
 const ZONES=[[0,40,'#b44f48'],[40,75,'#d4a62a'],[75,100,'#28784f']];
@@ -669,10 +679,13 @@ $('txForm').addEventListener('submit',async e=>{
 $('reqForm').addEventListener('submit',async e=>{
   e.preventDefault(); const b=e.submitter; b.disabled=true;
   try{
-    const amount=Number($('rAmount').value); if(!Number.isFinite(amount)||amount<=0) throw new Error('Nominal harus lebih dari nol.'); checkMin(amount,$('rType').value);
-    const {error}=await db.from('capital_transactions').insert({member_id:me.id,transaction_type:$('rType').value,amount,description:$('rDesc').value.trim()||null,payment_method:$('rMethod').value,payment_provider:$('rProv').value,payment_account:$('rAcc').value.trim()||null,status:'pending',created_by:me.id});
-    if(error) throw error; $('reqForm').reset(); $('rMethod').dispatchEvent(new Event('input')); drawMinHint(); await refresh(); showTab('Mine'); toast('Pengajuan terkirim.');
-  }catch(err){ toast(err.message||'Gagal mengirim pengajuan.'); } finally{ b.disabled=false; }
+    const amount=Number($('rAmount').value); checkMin(amount,'out');
+    await refresh();
+    if(amount+feeCalc(amount,'out')>saldo) throw new Error(`Saldo tidak cukup. Yang bisa ditarik ${rupiah(saldo)}.`);
+    const {error}=await db.from('capital_transactions').insert({member_id:me.id,transaction_type:'out',amount,description:$('rDesc').value.trim()||null,payment_method:$('rMethod').value,payment_provider:$('rProv').value,payment_account:$('rAcc').value.trim()||null});
+    if(error) throw error;
+    $('reqForm').reset(); $('rType').value='out'; $('rMethod').dispatchEvent(new Event('input')); drawMinHint(); await refresh(); toast('Penarikan diajukan.');
+  }catch(err){ toast(err.message||'Gagal mengajukan penarikan.'); } finally{ b.disabled=false; }
 });
 
 $('refreshBtn').addEventListener('click',async()=>{ try{ await refresh(); toast('Data diperbarui.'); }catch(e){ toast(e.message); } });
