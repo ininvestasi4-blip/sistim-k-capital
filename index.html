@@ -76,7 +76,7 @@ tbody tr:hover{background:#f6f9fb}
 </style>
 <style>.layout>*{min-width:0}@media(max-width:760px){.layout,.shell{grid-template-columns:minmax(0,1fr)}}.layout:has(>aside.hidden){grid-template-columns:minmax(0,1fr)}</style>
 <style>body.member .layout>section,body.member .card:has(>#chart){display:none}
-.burger{display:none}body.member .layout{display:none}body.member .burger{display:flex;align-items:center;gap:8px;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--gold2)}.burger span{font-size:22px;line-height:1}body.member .side{display:none;position:static}body.member .side.open{display:grid}body.member .side .nav[data-feat="Stab"],body.member .side .nav[data-feat="Task"],body.member .side .nav[data-feat="Doc"]{display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
+.burger{display:none}body.member .layout{display:none}.card:has(>#v1),.card:has(>#v2),#v3 .pc{display:none}.stats:has(#v3){grid-template-columns:1fr}body:not(.member) .card:has(>#v3){background:linear-gradient(135deg,#1f3a55,#4f7fa8);color:#fff;border:0;text-align:center;padding:34px 20px}body:not(.member) .card:has(>#v3) :is(.label,.muted){color:#dbe8f3}body:not(.member) .card:has(>#v3) .label{font-size:16px;font-weight:700}body:not(.member) #v3{color:#fff;font-size:clamp(36px,9vw,64px);font-weight:900;overflow-wrap:anywhere}body.member .burger{display:flex;align-items:center;gap:8px;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--gold2)}.burger span{font-size:22px;line-height:1}body.member .side{display:none;position:static}body.member .side.open{display:grid}body.member .side .nav[data-feat="Stab"],body.member .side .nav[data-feat="Task"],body.member .side .nav[data-feat="Doc"]{display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
 </head>
 <body>
 <main class="wrap">
@@ -169,7 +169,7 @@ tbody tr:hover{background:#f6f9fb}
   <div class="stats">
     <article class="card stat"><div class="label" id="l1"></div><div class="value green" id="v1">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
     <article class="card stat"><div class="label" id="l2"></div><div class="value red" id="v2">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
-    <article class="card stat"><div class="label" id="l3"></div><div class="value gold" id="v3">Rp 0</div><div class="muted" style="font-size:12px">Masuk dikurangi keluar</div></article>
+    <article class="card stat"><div class="label" id="l3"></div><div class="value gold" id="v3">Rp 0</div><div class="muted" style="font-size:12px">Masuk dikurangi keluar</div><div class="muted" id="miniFlow" style="font-size:12px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)"></div></article>
   </div>
   <article class="card" style="margin-top:14px"><h3 class="section-title">Arus kas 6 bulan terakhir <span class="muted" style="font-weight:400;font-size:12px">hijau masuk, merah keluar</span></h3><div id="chart"></div></article>
 
@@ -426,11 +426,13 @@ async function refresh(){
   if(adm){ const r=await db.rpc('get_capital_summary'); if(!r.error) s=Array.isArray(r.data)?r.data[0]:r.data; }
   if(!s){ const i=sum(txs,'in'),o=sum(txs,'out'); s={total_in:i,total_out:o,liquidity:i-o}; }
   $('v1').textContent=rupiah(s.total_in); $('v2').textContent=rupiah(s.total_out); $('v3').textContent=rupiah(s.liquidity);
+  $('miniFlow').textContent=`Total dana masuk ${rupiah(s.total_in)} · Total dana keluar ${rupiah(s.total_out)}`;
   if(!adm){
     const own=txs.filter(t=>t.member_id===me.id), wait=own.filter(t=>t.status==='pending'&&t.transaction_type==='out').reduce((a,t)=>a+Number(t.amount),0);
     const done=own.filter(t=>t.status==='completed'), i=sum(done,'in'), o=sum(done,'out');
     saldo=Math.max(0,i-o-wait);
     $('v1').textContent=rupiah(i); $('v2').textContent=rupiah(o); $('v3').textContent=rupiah(saldo);
+    $('miniFlow').textContent=`Pemasukan +${rupiah(i)} · Pengeluaran −${rupiah(o)}`;
     $('rWait').textContent=wait?`Menunggu persetujuan admin: ${rupiah(wait)}`:'';
   }
   drawChart(); fillSelects(); drawTx(); drawPending(); drawMembers(); drawMine(); drawTasks(); drawAdmin(); drawFeeHint(); drawStability(); drawNotif();
@@ -494,9 +496,9 @@ function drawMembers(){
 }
 function drawMine(){
   if(isAdmin()) return;
-  const wd=txs.filter(t=>t.transaction_type==='out'&&t.member_id===me.id);
+  const {rows,fees}=mergeFees(txs.filter(t=>t.member_id===me.id)), wd=rows.filter(t=>t.transaction_type==='out');
   $('wdSaldo').textContent=rupiah(saldo);
-  $('rowsWd').innerHTML=wd.length?wd.map(t=>`<tr><td>${stamp(t)}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(4,'Belum ada penarikan.');
+  $('rowsWd').innerHTML=wd.length?wd.map(t=>`<tr><td>${stamp(t)}<small class="muted">${feeText(fees,t)}</small></td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(4,'Belum ada penarikan.');
   $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${stamp(t)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi.');
 }
 
@@ -809,10 +811,24 @@ $('reqForm').addEventListener('submit',async e=>{
 
 $('refreshBtn').addEventListener('click',async()=>{ try{ await refresh(); toast('Data diperbarui.'); }catch(e){ toast(e.message); } });
 const seenKey=()=>'k-notif-'+me.id, txTime=t=>new Date(t.created_at||t.transaction_date).getTime();
+function mergeFees(list){
+  const isFee=t=>t.transaction_type==='out'&&/^biaya admin/i.test(t.description||''), when=t=>new Date(t.created_at||t.transaction_date).getTime();
+  const fees=new Map(), merged=new Set();
+  for(const f of list.filter(isFee).sort((a,b)=>when(a)-when(b))){
+    const mine=list.filter(p=>!isFee(p)&&p.member_id===f.member_id&&p.status===f.status&&!fees.has(p.id));
+    const before=mine.filter(p=>when(p)<=when(f)+5000).sort((a,b)=>when(b)-when(a));
+    const p=mine.find(x=>Object.values(f).includes(x.id))
+      ||before.find(x=>Math.abs(feeCalc(Number(x.amount),x.transaction_type)-Number(f.amount))<1)
+      ||before.find(x=>Math.abs(when(x)-when(f))<=5000);
+    if(p){ fees.set(p.id,Number(f.amount)); merged.add(f); }
+  }
+  return {rows:list.filter(t=>!merged.has(t)),fees};
+}
+const feeText=(fees,t)=>fees.has(t.id)?'Biaya admin '+rupiah(fees.get(t.id)):'';
 function drawNotif(){
   if(!me) return;
   let seen=0; try{ seen=Number(localStorage.getItem(seenKey()))||0; }catch(e){}
-  const done=txs.filter(t=>t.status==='completed').sort((a,b)=>txTime(b)-txTime(a));
+  const {rows,fees}=mergeFees(txs.filter(t=>t.status==='completed')), done=rows.sort((a,b)=>txTime(b)-txTime(a));
   const fresh=done.filter(t=>txTime(t)>seen).length;
   $('setCount').textContent=fresh?` (${fresh})`:'';
   const box=$('notifList'); box.replaceChildren();
@@ -822,7 +838,9 @@ function drawNotif(){
     const head=document.createElement('strong'); head.className=inc?'green':'red'; head.textContent=(inc?'Pemasukan +':'Pengeluaran −')+rupiah(t.amount);
     const info=document.createElement('div'); info.className='muted'; info.style.fontSize='12px';
     info.textContent=[resi(t),hari(t)+', '+tgl(t)+' '+jam(t),isAdmin()?nm(t.member_id):'',t.description].filter(Boolean).join(' · ');
-    row.append(head,info); box.append(row);
+    row.append(head,info);
+    if(fees.has(t.id)){ const f=document.createElement('small'); f.className='muted'; f.style.display='block'; f.textContent=feeText(fees,t); row.append(f); }
+    box.append(row);
   }
   if(!done.length) box.textContent='Belum ada pemasukan atau pengeluaran.';
 }
