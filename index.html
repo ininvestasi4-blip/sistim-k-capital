@@ -100,7 +100,6 @@ tbody tr:hover{background:#f6f9fb}
 <section id="appView" class="hidden">
   <div class="heading">
     <div><h2>Dashboard Kapital</h2><p id="subtitle">Ringkasan pengelolaan dana Sistem K.</p></div>
-    <div class="userline"><div class="avatar" id="avatar">K</div><div><strong id="userName">Pengguna</strong><div class="muted" id="userRole" style="font-size:12px"></div></div><button class="btn secondary" id="logoutBtn">Keluar</button></div>
   </div>
   <div class="shell">
   <nav class="side" aria-label="Menu fitur">
@@ -111,8 +110,20 @@ tbody tr:hover{background:#f6f9fb}
     <button class="nav" data-feat="Doc">Dokumen</button>
     <button class="nav" data-feat="Fee" data-adm>Mesin fee administrator</button>
     <button class="nav" data-feat="Adm" data-adm>Admin pengurus<span id="admCount"></span></button>
+    <button class="nav" data-feat="Set">Pengaturan<span id="setCount"></span></button>
   </nav>
   <div class="main">
+  <div id="featSet" class="hidden">
+    <article class="card" style="margin-bottom:14px"><h3 class="section-title">Notifikasi pemasukan &amp; pengeluaran</h3>
+      <div id="notifList" style="max-height:320px;overflow:auto"></div>
+      <button type="button" class="btn secondary sm" id="notifRead" style="margin-top:12px">Tandai sudah dibaca</button></article>
+    <article class="card" style="margin-bottom:14px"><h3 class="section-title">Obrolan admin</h3>
+      <div class="field" id="chatPick"><label for="chatMember">Anggota</label><select id="chatMember"></select></div>
+      <div id="chatBox" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto"></div>
+      <form id="chatForm" style="display:flex;gap:8px;margin-top:12px"><input id="chatText" aria-label="Pesan" maxlength="1000" placeholder="Tulis pesan" autocomplete="off" required><button class="btn">Kirim</button></form></article>
+    <article class="card"><h3 class="section-title">Akun</h3><div class="userline" style="margin-bottom:14px;overflow-wrap:anywhere"><div class="avatar" id="avatar">K</div><div><strong id="userName">Pengguna</strong><div class="muted" id="userRole" style="font-size:12px"></div></div></div>
+      <button type="button" class="btn no full" id="logoutBtn">Keluar (log out)</button></article>
+  </div>
   <div id="featInv" class="hidden">
 <article class="card" style="background:linear-gradient(135deg,#1f3a55,#4f7fa8);color:#fff;padding:28px">
 <div style="letter-spacing:2px;font-size:13px">TOTAL NOMINAL IN INVESTASI</div>
@@ -156,14 +167,14 @@ tbody tr:hover{background:#f6f9fb}
           <div data-adm><label for="fMember">Anggota</label><select id="fMember"></select></div>
           <button class="btn secondary" id="exportBtn">Ekspor CSV</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th data-adm>Anggota</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsTx"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Resi &amp; waktu</th><th data-adm>Anggota</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsTx"></tbody></table></div>
       </div>
 
-      <div id="tabPend" class="hidden"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th class="amount">Nominal</th><th></th></tr></thead><tbody id="rowsPend"></tbody></table></div></div>
+      <div id="tabPend" class="hidden"><div class="table-wrap"><table><thead><tr><th>Resi &amp; waktu</th><th>Anggota</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th class="amount">Nominal</th><th></th></tr></thead><tbody id="rowsPend"></tbody></table></div></div>
 
       <div id="tabMem" class="hidden"><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Peran</th><th class="amount">Saldo</th><th>Status</th><th></th></tr></thead><tbody id="rowsMem"></tbody></table></div></div>
 
-      <div id="tabMine" class="hidden"><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsMine"></tbody></table></div></div>
+      <div id="tabMine" class="hidden"><div class="table-wrap"><table><thead><tr><th>Resi &amp; waktu</th><th>Jenis</th><th>Keterangan</th><th>Metode</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsMine"></tbody></table></div></div>
       <button class="btn secondary" id="refreshBtn" style="margin-top:12px">↻ Perbarui data</button>
     </section>
 
@@ -208,7 +219,7 @@ tbody tr:hover{background:#f6f9fb}
     </div>
     <article class="card" style="margin-top:14px">
       <h3 class="section-title">Persetujuan</h3>
-      <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Anggota</th><th>Jenis</th><th>Metode</th><th class="amount">Nominal</th><th></th></tr></thead><tbody id="rowsAPend"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Resi &amp; waktu</th><th>Anggota</th><th>Jenis</th><th>Metode</th><th class="amount">Nominal</th><th></th></tr></thead><tbody id="rowsAPend"></tbody></table></div>
       <h3 class="section-title" style="margin-top:20px">Pendaftaran anggota baru</h3>
       <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Status</th><th></th></tr></thead><tbody id="rowsAReg"></tbody></table></div>
     </article>
@@ -327,6 +338,11 @@ const toast = m => { $('toast').textContent=m; $('toast').classList.remove('hidd
 const authMsg = (m,ok) => { $('authMessage').className=ok?'success':'error'; $('authMessage').textContent=m; };
 const nm = id => members.find(m=>m.id===id)?.full_name || (id===me?.id?profile.full_name:null) || String(id).slice(0,8);
 const fdate = d => new Date(d).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const resi = t => 'KK-'+new Date(t.transaction_date).toLocaleDateString('sv').replace(/-/g,'')+'-'+String(t.id).replace(/-/g,'').slice(0,8).toUpperCase().padStart(6,'0');
+const hari = t => new Date(t.transaction_date).toLocaleDateString('id-ID',{weekday:'long'});
+const tgl = t => new Date(t.transaction_date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const jam = t => { const v=t.created_at||(String(t.transaction_date).includes('T')?t.transaction_date:null); return v?new Date(v).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'-'; };
+const stamp = t => `<strong style="white-space:nowrap">${resi(t)}</strong><div class="muted" style="white-space:nowrap">${hari(t)}, ${tgl(t)} · ${jam(t)}</div>`;
 const stLabel = s => s==='completed'?'Selesai':s==='pending'?'Menunggu':'Ditolak';
 const stCls = s => s==='pending'?'pending':s==='rejected'?'rejected':'';
 const sum = (list,type) => list.filter(t=>t.status==='completed'&&t.transaction_type===type).reduce((a,t)=>a+Number(t.amount),0);
@@ -404,7 +420,7 @@ async function refresh(){
     $('v1').textContent=rupiah(i); $('v2').textContent=rupiah(o); $('v3').textContent=rupiah(saldo);
     $('rWait').textContent=wait?`Menunggu persetujuan admin: ${rupiah(wait)}`:'';
   }
-  drawChart(); fillSelects(); drawTx(); drawPending(); drawMembers(); drawMine(); drawTasks(); drawAdmin(); drawFeeHint(); drawStability();
+  drawChart(); fillSelects(); drawTx(); drawPending(); drawMembers(); drawMine(); drawTasks(); drawAdmin(); drawFeeHint(); drawStability(); drawNotif();
 }
 
 function drawChart(){
@@ -448,12 +464,12 @@ const statusCell = t => `<td><span class="status ${stCls(t.status)}">${stLabel(t
 
 function drawTx(){
   const adm=isAdmin(), list=filtered(), cols=adm?7:6;
-  $('rowsTx').innerHTML=list.length?list.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${adm?`<td>${esc(nm(t.member_id))}</td>`:''}${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(cols,'Tidak ada transaksi yang cocok.');
+  $('rowsTx').innerHTML=list.length?list.map(t=>`<tr><td>${stamp(t)}</td>${adm?`<td>${esc(nm(t.member_id))}</td>`:''}${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(cols,'Tidak ada transaksi yang cocok.');
 }
 function drawPending(){
   const list=txs.filter(t=>t.status==='pending');
   $('pendCount').textContent=list.length?` (${list.length})`:'';
-  $('rowsPend').innerHTML=list.length?list.map(t=>`<tr><td>${fdate(t.transaction_date)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}<td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(7,'Tidak ada pengajuan yang menunggu.');
+  $('rowsPend').innerHTML=list.length?list.map(t=>`<tr><td>${stamp(t)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}<td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(7,'Tidak ada pengajuan yang menunggu.');
 }
 function drawMembers(){
   const waiting=members.filter(m=>!m.is_active&&m.role!=='admin').length;
@@ -465,7 +481,7 @@ function drawMembers(){
 }
 function drawMine(){
   if(isAdmin()) return;
-  $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${fdate(t.transaction_date)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi.');
+  $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${stamp(t)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi.');
 }
 
 const ZONES=[[0,40,'#b44f48'],[40,75,'#d4a62a'],[75,100,'#28784f']];
@@ -544,7 +560,7 @@ function drawAdmin(){
   const pend=txs.filter(t=>t.status==='pending'), reg=members.filter(m=>!m.is_active&&m.role!=='admin'), act=members.filter(m=>m.is_active&&m.role!=='admin').length;
   $('a1').textContent=pend.length; $('a2').textContent=reg.length; $('a3').textContent=act;
   const n=pend.length+reg.length; $('admCount').textContent=n?` (${n})`:'';
-  $('rowsAPend').innerHTML=pend.length?pend.map(t=>`<tr><td>${fdate(t.transaction_date)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}${methodCell(t)}<td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(6,'Tidak ada pengajuan yang menunggu.');
+  $('rowsAPend').innerHTML=pend.length?pend.map(t=>`<tr><td>${stamp(t)}</td><td>${esc(nm(t.member_id))}</td>${typeCell(t)}${methodCell(t)}<td class="amount">${rupiah(t.amount)}</td><td style="white-space:nowrap"><button class="btn sm ok" data-act="ok" data-id="${t.id}">Setujui</button> <button class="btn sm no" data-act="no" data-id="${t.id}">Tolak</button></td></tr>`).join(''):empty(6,'Tidak ada pengajuan yang menunggu.');
   $('rowsAReg').innerHTML=reg.length?reg.map(m=>`<tr><td>${esc(m.full_name||m.id.slice(0,8))}</td><td><span class="status pending">Belum aktif</span></td><td><button class="btn sm ok" data-act="tog" data-on="false" data-id="${m.id}">Aktifkan</button></td></tr>`).join(''):empty(3,'Tidak ada pendaftaran baru.');
   if(!$('feeForm').contains(document.activeElement)&&fee){ $('feeOn').value=String(!!fee.enabled); $('feeType').value=fee.fee_type; $('feeVal').value=fee.fee_value; $('feeApply').value=fee.apply_to; }
   $('feeValL').textContent=$('feeType').value==='percent'?'Persentase':'Nominal (Rp)';
@@ -634,6 +650,7 @@ document.addEventListener('click',async e=>{
 });
 
 function showFeat(name){
+  $('featSet').classList.toggle('hidden',name!=='Set'); if(name==='Set') openSettings();
   $('ivTop').classList.toggle('hidden',name!=='Kap'||!isAdmin());
   $('featInv').classList.toggle('hidden',name!=='Inv'||!isAdmin());
   $$('.nav').forEach(b=>b.classList.toggle('on',b.dataset.feat===name));
@@ -734,7 +751,7 @@ $$('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
 $('exportBtn').addEventListener('click',()=>{
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[['Tanggal','Anggota','Jenis','Keterangan','Metode','Status','Nominal'],...filtered().map(t=>[new Date(t.transaction_date).toISOString(),nm(t.member_id),t.transaction_type==='in'?'Masuk':'Keluar',t.description||'',methodText(t),stLabel(t.status),t.amount])];
+  const rows=[['No. resi','Hari','Tanggal','Jam','Anggota','Jenis','Keterangan','Metode','Status','Nominal'],...filtered().map(t=>[resi(t),hari(t),tgl(t),jam(t),nm(t.member_id),t.transaction_type==='in'?'Masuk':'Keluar',t.description||'',methodText(t),stLabel(t.status),t.amount])];
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));
   a.download='transaksi-k-kapital.csv'; a.click(); URL.revokeObjectURL(a.href);
 });
@@ -774,6 +791,66 @@ $('reqForm').addEventListener('submit',async e=>{
 });
 
 $('refreshBtn').addEventListener('click',async()=>{ try{ await refresh(); toast('Data diperbarui.'); }catch(e){ toast(e.message); } });
+const seenKey=()=>'k-notif-'+me.id, txTime=t=>new Date(t.created_at||t.transaction_date).getTime();
+function drawNotif(){
+  if(!me) return;
+  let seen=0; try{ seen=Number(localStorage.getItem(seenKey()))||0; }catch(e){}
+  const done=txs.filter(t=>t.status==='completed').sort((a,b)=>txTime(b)-txTime(a));
+  const fresh=done.filter(t=>txTime(t)>seen).length;
+  $('setCount').textContent=fresh?` (${fresh})`:'';
+  const box=$('notifList'); box.replaceChildren();
+  for(const t of done.slice(0,30)){
+    const inc=t.transaction_type==='in', row=document.createElement('div');
+    row.style.cssText='padding:9px 10px;border-bottom:1px solid var(--line);border-left:3px solid '+(txTime(t)>seen?'var(--green)':'transparent');
+    const head=document.createElement('strong'); head.className=inc?'green':'red'; head.textContent=(inc?'Pemasukan +':'Pengeluaran −')+rupiah(t.amount);
+    const info=document.createElement('div'); info.className='muted'; info.style.fontSize='12px';
+    info.textContent=[resi(t),hari(t)+', '+tgl(t)+' '+jam(t),isAdmin()?nm(t.member_id):'',t.description].filter(Boolean).join(' · ');
+    row.append(head,info); box.append(row);
+  }
+  if(!done.length) box.textContent='Belum ada pemasukan atau pengeluaran.';
+}
+$('notifRead').addEventListener('click',()=>{ try{ localStorage.setItem(seenKey(),String(Math.max(Date.now(),...txs.map(txTime)))); }catch(e){} drawNotif(); });
+
+let chatTimer=null;
+const chatTarget=()=>isAdmin()?$('chatMember').value:me.id;
+function openSettings(){
+  if(!me) return;
+  $('chatPick').classList.toggle('hidden',!isAdmin());
+  if(isAdmin()){
+    const sel=$('chatMember'), old=sel.value;
+    sel.replaceChildren(...members.filter(m=>m.id!==me.id&&m.role!=='admin').map(m=>new Option(m.full_name||'Anggota',m.id)));
+    if([...sel.options].some(o=>o.value===old)) sel.value=old;
+  }
+  $('chatBox').replaceChildren(); loadChat();
+  clearInterval(chatTimer);
+  chatTimer=setInterval(()=>{ if(!me||$('featSet').classList.contains('hidden')){ clearInterval(chatTimer); return; } loadChat(); },8000);
+}
+async function loadChat(){
+  const uid=me?.id, target=me&&chatTarget(), box=$('chatBox');
+  if(!target){ box.textContent='Belum ada anggota.'; return; }
+  const {data,error}=await db.from('k_messages').select('id,sender_id,body,created_at').eq('member_id',target).order('created_at',{ascending:false}).limit(100);
+  if(me?.id!==uid||chatTarget()!==target) return;
+  if(error){ box.textContent='Obrolan belum aktif. Jalankan setup-obrolan.sql di Supabase.'; return; }
+  box.replaceChildren(...data.reverse().map(m=>{
+    const mine=m.sender_id===uid, el=document.createElement('div');
+    el.style.cssText='max-width:85%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;'+(mine?'align-self:flex-end;background:#dce8f3':'align-self:flex-start;background:#eef2f6');
+    const who=document.createElement('small'); who.className='muted'; who.style.display='block';
+    who.textContent=(mine?'Saya':isAdmin()?nm(m.sender_id):'Admin')+' · '+new Date(m.created_at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});
+    el.append(who,document.createTextNode(m.body)); return el;
+  }));
+  if(!data.length) box.textContent='Belum ada pesan.';
+  box.scrollTop=box.scrollHeight;
+}
+$('chatMember').addEventListener('change',()=>{ $('chatBox').replaceChildren(); loadChat(); });
+$('chatForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const body=$('chatText').value.trim(), target=me&&chatTarget(); if(!body||!target) return;
+  const b=e.submitter; if(b) b.disabled=true;
+  const {error}=await db.from('k_messages').insert({member_id:target,sender_id:me.id,body});
+  if(b) b.disabled=false;
+  if(error){ toast('Pesan belum terkirim: '+error.message); return; }
+  $('chatText').value=''; loadChat();
+});
+
 $('logoutBtn').addEventListener('click',async()=>{ await db.auth.signOut(); me=profile=null; txs=[]; members=[]; $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); $('authView').classList.remove('hidden'); });
 db.auth.getSession().then(({data})=>{ if(data.session) loadApp(data.session.user).catch(e=>{ authMsg(e.message); $('authView').classList.remove('hidden'); $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); }); });
 db.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'){ $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); $('authView').classList.remove('hidden'); } });
