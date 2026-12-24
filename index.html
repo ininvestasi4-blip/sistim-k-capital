@@ -76,7 +76,7 @@ tbody tr:hover{background:#f6f9fb}
 </style>
 <style>.layout>*{min-width:0}@media(max-width:760px){.layout,.shell{grid-template-columns:minmax(0,1fr)}}.layout:has(>aside.hidden){grid-template-columns:minmax(0,1fr)}</style>
 <style>body.member .layout>section,body.member .card:has(>#chart){display:none}
-.burger{display:none}body.member .burger{display:flex;align-items:center;gap:8px;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--gold2)}.burger span{font-size:22px;line-height:1}body.member .side{display:none;position:static}body.member .side.open{display:grid}body.member .side .nav[data-feat="Stab"],body.member .side .nav[data-feat="Task"],body.member .side .nav[data-feat="Doc"]{display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
+.burger{display:none}body.member .layout{display:none}body.member .burger{display:flex;align-items:center;gap:8px;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--gold2)}.burger span{font-size:22px;line-height:1}body.member .side{display:none;position:static}body.member .side.open{display:grid}body.member .side .nav[data-feat="Stab"],body.member .side .nav[data-feat="Task"],body.member .side .nav[data-feat="Doc"]{display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
 </head>
 <body>
 <main class="wrap">
@@ -112,6 +112,7 @@ tbody tr:hover{background:#f6f9fb}
     <button class="nav" data-feat="Doc">Dokumen</button>
     <button class="nav" data-feat="Fee" data-adm>Mesin fee administrator</button>
     <button class="nav" data-feat="Adm" data-adm>Admin pengurus<span id="admCount"></span></button>
+    <button class="nav hidden" data-feat="Wd" data-mem>Tarik saldo</button>
     <button class="nav" data-feat="Set">Pengaturan<span id="setCount"></span></button>
   </nav>
   <div class="main">
@@ -125,6 +126,25 @@ tbody tr:hover{background:#f6f9fb}
       <form id="chatForm" style="display:flex;gap:8px;margin-top:12px"><input id="chatText" aria-label="Pesan" maxlength="1000" placeholder="Tulis pesan" autocomplete="off" required><button class="btn">Kirim</button></form></article>
     <article class="card"><h3 class="section-title">Akun</h3><div class="userline" style="margin-bottom:14px;overflow-wrap:anywhere"><div class="avatar" id="avatar">K</div><div><strong id="userName">Pengguna</strong><div class="muted" id="userRole" style="font-size:12px"></div></div></div>
       <button type="button" class="btn no full" id="logoutBtn">Keluar (log out)</button></article>
+  </div>
+  <div id="featWd" class="hidden">
+    <article class="card stat" style="margin-bottom:14px"><div class="label">Saldo bisa ditarik</div><div class="value gold" id="wdSaldo">Rp 0</div></article>
+    <article class="card" style="margin-bottom:14px"><div data-mem>
+        <h3 class="section-title">Tarik saldo</h3>
+        <p class="muted" style="font-size:12px;margin-top:-7px">Pengajuan menunggu persetujuan admin.</p>
+        <form id="reqForm">
+          <div class="field hidden"><label for="rType">Jenis</label><select id="rType"><option value="in">Setoran</option><option value="out">Penarikan</option></select></div>
+          <div class="field"><label for="rAmount">Nominal (Rp)</label><input id="rAmount" type="number" min="10000" step="0.01" required placeholder="500000"><div class="muted" id="rMin" style="font-size:12px;margin-top:4px"></div></div>
+          <div class="field"><label for="rMethod">Metode</label><select id="rMethod"><option value="bank">Bank</option><option value="ewallet">E-wallet</option></select></div>
+          <div class="field"><label for="rProv" id="rProvL">Nama bank</label><select id="rProv"></select></div>
+          <div class="field"><label for="rAcc" id="rAccL">No. rekening</label><input id="rAcc" maxlength="40" inputmode="numeric" placeholder="Opsional"></div>
+          <div class="field"><label for="rDesc">Keterangan</label><input id="rDesc" maxlength="250" placeholder="Keterangan"></div>
+          <div class="note" id="rWait"></div>
+          <div class="note" id="rFee" style="margin:0 0 10px"></div>
+          <button class="btn full" type="submit">Ajukan penarikan</button>
+        </form>
+      </div></article>
+    <article class="card"><h3 class="section-title">Riwayat penarikan</h3><div class="table-wrap"><table><thead><tr><th>Resi &amp; waktu</th><th>Metode</th><th>Status</th><th class="amount">Nominal</th></tr></thead><tbody id="rowsWd"></tbody></table></div></article>
   </div>
   <div id="featInv" class="hidden">
 <article class="card" style="background:linear-gradient(135deg,#1f3a55,#4f7fa8);color:#fff;padding:28px">
@@ -197,22 +217,7 @@ tbody tr:hover{background:#f6f9fb}
           <button class="btn full" type="submit">Simpan transaksi</button>
         </form>
       </div>
-      <div data-mem>
-        <h3 class="section-title">Tarik saldo</h3>
-        <p class="muted" style="font-size:12px;margin-top:-7px">Pengajuan menunggu persetujuan admin.</p>
-        <form id="reqForm">
-          <div class="field hidden"><label for="rType">Jenis</label><select id="rType"><option value="in">Setoran</option><option value="out">Penarikan</option></select></div>
-          <div class="field"><label for="rAmount">Nominal (Rp)</label><input id="rAmount" type="number" min="10000" step="0.01" required placeholder="500000"><div class="muted" id="rMin" style="font-size:12px;margin-top:4px"></div></div>
-          <div class="field"><label for="rMethod">Metode</label><select id="rMethod"><option value="bank">Bank</option><option value="ewallet">E-wallet</option></select></div>
-          <div class="field"><label for="rProv" id="rProvL">Nama bank</label><select id="rProv"></select></div>
-          <div class="field"><label for="rAcc" id="rAccL">No. rekening</label><input id="rAcc" maxlength="40" inputmode="numeric" placeholder="Opsional"></div>
-          <div class="field"><label for="rDesc">Keterangan</label><input id="rDesc" maxlength="250" placeholder="Keterangan"></div>
-          <div class="note" id="rWait"></div>
-          <div class="note" id="rFee" style="margin:0 0 10px"></div>
-          <button class="btn full" type="submit">Ajukan penarikan</button>
-        </form>
-      </div>
-    </aside>
+      </aside>
   </div>
   </div>
   <div id="featAdm" class="hidden">
@@ -399,7 +404,7 @@ async function loadApp(user){
   document.body.classList.toggle('member',!adm);
   document.querySelector('.nav[data-feat="Kap"]').textContent=adm?'Kapital':'Profil';
   document.querySelector('#appView .heading h2').textContent=adm?'Dashboard Kapital':'Profil';
-  $('subtitle').textContent=adm?'Ringkasan pengelolaan dana Sistem K.':'Data akun, saldo, dan penarikan Anda.';
+  $('subtitle').textContent=adm?'Ringkasan pengelolaan dana Sistem K.':'Data akun dan saldo Anda.';
   $('pfName').textContent=profile.full_name||user.email; $('pfEmail').textContent=user.email||''; $('rType').value=adm?'in':'out'; drawMinHint(); showFeat('Kap'); showTab('Tx'); if(adm) loadInv(); await refresh();
 }
 
@@ -489,6 +494,9 @@ function drawMembers(){
 }
 function drawMine(){
   if(isAdmin()) return;
+  const wd=txs.filter(t=>t.transaction_type==='out'&&t.member_id===me.id);
+  $('wdSaldo').textContent=rupiah(saldo);
+  $('rowsWd').innerHTML=wd.length?wd.map(t=>`<tr><td>${stamp(t)}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(4,'Belum ada penarikan.');
   $('rowsMine').innerHTML=txs.length?txs.map(t=>`<tr><td>${stamp(t)}</td>${typeCell(t)}<td>${esc(t.description||'-')}</td>${methodCell(t)}${statusCell(t)}<td class="amount">${rupiah(t.amount)}</td></tr>`).join(''):empty(6,'Belum ada transaksi.');
 }
 
@@ -658,6 +666,7 @@ document.addEventListener('click',async e=>{
 });
 
 function showFeat(name){
+  $('featWd').classList.toggle('hidden',name!=='Wd'||isAdmin());
   $('featSet').classList.toggle('hidden',name!=='Set'); if(name==='Set') openSettings();
   $('ivTop').classList.toggle('hidden',name!=='Kap'||!isAdmin());
   $('featInv').classList.toggle('hidden',name!=='Inv'||!isAdmin());
