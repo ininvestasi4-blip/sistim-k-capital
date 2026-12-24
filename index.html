@@ -76,7 +76,7 @@ tbody tr:hover{background:#f6f9fb}
 </style>
 <style>.layout>*{min-width:0}@media(max-width:760px){.layout,.shell{grid-template-columns:minmax(0,1fr)}}.layout:has(>aside.hidden){grid-template-columns:minmax(0,1fr)}</style>
 <style>body.member .layout>section,body.member .card:has(>#chart){display:none}
-body.member .side{display:flex;position:static}body.member .side .nav{flex:1;text-align:center}body.member .side .nav:not([data-feat="Kap"]):not([data-feat="Set"]){display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
+.burger{display:none}body.member .burger{display:flex;align-items:center;gap:8px;justify-self:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;color:var(--gold2)}.burger span{font-size:22px;line-height:1}body.member .side{display:none;position:static}body.member .side.open{display:grid}body.member .side .nav[data-feat="Stab"],body.member .side .nav[data-feat="Task"],body.member .side .nav[data-feat="Doc"]{display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
 </head>
 <body>
 <main class="wrap">
@@ -103,7 +103,8 @@ body.member .side{display:flex;position:static}body.member .side .nav{flex:1;tex
     <div><h2>Dashboard Kapital</h2><p id="subtitle">Ringkasan pengelolaan dana Sistem K.</p></div>
   </div>
   <div class="shell">
-  <nav class="side" aria-label="Menu fitur">
+  <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="sideMenu"><span aria-hidden="true">☰</span>Menu</button>
+  <nav class="side" id="sideMenu" aria-label="Menu fitur">
     <button class="nav on" data-feat="Kap">Kapital</button>
     <button class="nav" data-feat="Stab">Kestabilan komponen kapital</button>
     <button class="nav" data-feat="Task">Tugas harian<span id="taskCount"></span></button>
@@ -858,6 +859,9 @@ $('chatForm').addEventListener('submit',async e=>{
   $('chatText').value=''; loadChat();
 });
 
+const setMenu=open=>{ $('sideMenu').classList.toggle('open',open); $('burger').setAttribute('aria-expanded',String(open)); };
+$('burger').addEventListener('click',()=>setMenu(!$('sideMenu').classList.contains('open')));
+document.addEventListener('click',e=>{ if(!e.target.closest('#burger')&&(e.target.closest('.nav')||!e.target.closest('#sideMenu'))) setMenu(false); });
 $('logoutBtn').addEventListener('click',async()=>{ await db.auth.signOut(); me=profile=null; txs=[]; members=[]; $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); $('authView').classList.remove('hidden'); });
 db.auth.getSession().then(({data})=>{ if(data.session) loadApp(data.session.user).catch(e=>{ authMsg(e.message); $('authView').classList.remove('hidden'); $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); }); });
 db.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT'){ $('appView').classList.add('hidden'); $('ivTop').classList.add('hidden'); $('authView').classList.remove('hidden'); } });
