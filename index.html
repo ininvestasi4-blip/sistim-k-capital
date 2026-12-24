@@ -75,7 +75,8 @@ tbody tr:hover{background:#f6f9fb}
 }
 </style>
 <style>.layout>*{min-width:0}@media(max-width:760px){.layout,.shell{grid-template-columns:minmax(0,1fr)}}.layout:has(>aside.hidden){grid-template-columns:minmax(0,1fr)}</style>
-<style>body.member .side,body.member .layout>section,body.member .card:has(>#chart){display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
+<style>body.member .layout>section,body.member .card:has(>#chart){display:none}
+body.member .side{display:flex;position:static}body.member .side .nav{flex:1;text-align:center}body.member .side .nav:not([data-feat="Kap"]):not([data-feat="Set"]){display:none}body.member .shell,body.member .layout{grid-template-columns:minmax(0,1fr)}body.member .wrap{max-width:760px}body.member .hero{padding:12px 20px;flex-direction:column;gap:6px}body.member .hero>.kbadge{display:none}</style>
 </head>
 <body>
 <main class="wrap">
@@ -142,6 +143,8 @@ tbody tr:hover{background:#f6f9fb}
 <div class="table-wrap"><table><thead><tr><th>In Investasi</th><th>Keterangan</th><th>Nilai</th><th></th></tr></thead><tbody id="ivRows"></tbody></table></div>
 <button type="button" class="btn secondary" id="ivPrint" style="margin-top:12px">Cetak struktur &amp; nilai bulan ini</button></section></div>
   <div id="featKap">
+    <article class="card hidden" data-mem style="margin-bottom:14px"><h3 class="section-title">Profil saya</h3>
+      <div style="overflow-wrap:anywhere"><strong id="pfName" style="font-size:20px"></strong><div class="muted" id="pfEmail"></div><div class="muted">Anggota · Akun aktif</div></div></article>
   <div class="stats">
     <article class="card stat"><div class="label" id="l1"></div><div class="value green" id="v1">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
     <article class="card stat"><div class="label" id="l2"></div><div class="value red" id="v2">Rp 0</div><div class="muted" style="font-size:12px">Transaksi selesai</div></article>
@@ -392,7 +395,11 @@ async function loadApp(user){
   $('avatar').textContent=(profile.full_name||user.email||'K').trim().charAt(0).toUpperCase();
   $('authView').classList.add('hidden'); $('appView').classList.remove('hidden');
   $('fTaskDate').value=today(); $('tDate').value=today(); $('aFrom').value=today().slice(0,8)+'01'; $('aTo').value=today();
-  document.body.classList.toggle('member',!adm); $('rType').value=adm?'in':'out'; drawMinHint(); showFeat('Kap'); showTab('Tx'); if(adm) loadInv(); await refresh();
+  document.body.classList.toggle('member',!adm);
+  document.querySelector('.nav[data-feat="Kap"]').textContent=adm?'Kapital':'Profil';
+  document.querySelector('#appView .heading h2').textContent=adm?'Dashboard Kapital':'Profil';
+  $('subtitle').textContent=adm?'Ringkasan pengelolaan dana Sistem K.':'Data akun, saldo, dan penarikan Anda.';
+  $('pfName').textContent=profile.full_name||user.email; $('pfEmail').textContent=user.email||''; $('rType').value=adm?'in':'out'; drawMinHint(); showFeat('Kap'); showTab('Tx'); if(adm) loadInv(); await refresh();
 }
 
 async function refresh(){
